@@ -1,0 +1,405 @@
+import { useAuth } from "@/hook/auth.hook";
+import { navigateToMessages } from "@/lib/utils";
+import { useQueryClient } from "@tanstack/react-query";
+import { BiMapPin } from "react-icons/bi";
+import { Link, useNavigate, useParams } from "react-router";
+import backIcon from "../assets/back.svg";
+import checkIcon from "../assets/check.svg";
+import circleCheckIcon from "../assets/circle-check.svg";
+import crossIcon from "../assets/cross2.svg";
+import downloadIcon from "../assets/download.svg";
+import envelopIcon from "../assets/envelop.svg";
+import facebookIcon from "../assets/facebook.svg";
+import fileIcon from "../assets/file.svg";
+import globeIcon from "../assets/globe.svg";
+import instagramIcon from "../assets/insta.svg";
+import linkedinIcon from "../assets/linkedin.svg";
+import phoneIcon from "../assets/phone.svg";
+import starIcon from "../assets/star.svg";
+import youtubeIcon from "../assets/youtube.svg";
+import {
+  useDeclineYachtJobApplication,
+  useGetYachtSingleJobApplication,
+} from "../hook/yacht-applicants.hook";
+
+const ApplicantProfile = () => {
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const { user } = useAuth();
+  const queryClient = useQueryClient();
+  const { data: applicant } = useGetYachtSingleJobApplication(slug);
+  const { mutate: declineApplication, isPending: isDeclingApplication } =
+    useDeclineYachtJobApplication();
+
+  console.log(applicant);
+
+  const handleStartConversation = () => {
+    const targetUser = {
+      id: applicant?.user?.id,
+      handle: applicant?.user?.handle,
+      first_name: applicant?.user?.first_name,
+      last_name: applicant?.user?.last_name,
+      avatar: applicant?.user?.avatar,
+    };
+
+    navigateToMessages(navigate, user, targetUser, queryClient);
+  };
+
+  const handleDeclineApplication = (slug) => {
+    declineApplication(slug);
+    navigate(-1);
+  };
+
+  return (
+    <div className="">
+      <div className="p-4 sm:p-5 pb-6 sm:pb-12 rounded border-[0.75px] border-light border-opacity-30">
+        <Link
+          to="/dashboard/yacht/manage-applicants"
+          className="flex items-center gap-2 text-primary font-medium text-sm sm:text-base"
+        >
+          <img src={backIcon} alt="icon" />
+          Back
+        </Link>
+
+        <div className="flex sm:flex-row flex-col items-start justify-center gap-4 sm:gap-8 mt-1">
+          <div className="w-24 sm:w-32 lg:w-40 h-24 sm:h-32 lg:h-40 rounded-full border-light border-4 overflow-hidden shrink-0">
+            <img
+              src={applicant?.user?.avatar}
+              alt={applicant?.name}
+              className="w-full h-full object-cover"
+            />
+          </div>
+          <div>
+            <div className="flex items-center gap-8 lg:gap-12">
+              <h1 className="text-lg sm:text-xl lg:text-2xl font-medium text-light mb-1">
+                {applicant?.name}
+              </h1>
+              <div className="flex items-center gap-1.5 w-4 sm:w-5 h-4 sm:h-5">
+                {[...Array(5)].map((_, i) => (
+                  <img
+                    key={i}
+                    src={starIcon}
+                    alt="icon"
+                    className="w-full h-full"
+                  />
+                ))}
+              </div>
+            </div>
+            <p className="text-sm sm:text-base text-light opacity-80 leading-6 mb-2 capitalize">
+              {applicant?.user?.freelancer_category || "Not specified"}
+            </p>
+            {applicant?.user?.location && (
+              <div className="flex items-center gap-1 text-sm sm:text-base text-light opacity-80 leading-6 mb-4">
+                <BiMapPin />
+                {applicant?.user?.location}
+              </div>
+            )}
+
+            <div className="flex flex-wrap gap-4 sm:gap-6 md:gap-8">
+              <button
+                onClick={handleStartConversation}
+                className="btn w-full sm:w-max px-3 lg:px-5 py-2 lg:py-3.5 gap-2 lg:gap-3 rounded border border-primary flex items-center justify-center text-primary text-base font-medium"
+              >
+                <img src={checkIcon} alt="icon" />
+                <p className="text-xs sm:text-sm lg:text-base">
+                  Start a Conversation
+                </p>
+              </button>
+              <button
+                onClick={() => handleDeclineApplication(applicant?.slug)}
+                className="btn px-3 min-[800px]:px-6 py-2 min-[800px]:py-3 rounded border border-light flex items-center justify-center gap-3 text-light text-base font-medium"
+              >
+                <img src={crossIcon} alt="icon" />
+                <p className="text-xs sm:text-sm min-[800px]:text-base font-medium">
+                  {isDeclingApplication
+                    ? "Processing..."
+                    : "Decline application"}
+                </p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="flex items-start flex-col sm:flex-row gap-12 mt-6">
+        <div className="w-full sm:w-[60%] flex flex-col justify-between gap-6">
+          <section>
+            <h2 className="text-lg sm:text-xl font-medium text-light mb-3">
+              About
+            </h2>
+            <p className="text-light text-sm sm:text-base opacity-80 leading-6">
+              {applicant?.message ||
+                applicant?.user?.profile?.bio ||
+                "No description available"}
+            </p>
+          </section>
+
+          <section className="max-w-[560px] w-full">
+            <h2 className="text-lg sm:text-xl font-medium text-light mb-3">
+              Experience
+            </h2>
+            {applicant?.experience && applicant?.experience?.length > 0 ? (
+              applicant?.experience?.map((exp, index) => (
+                <div key={index} className="max-w-[516px] w-full">
+                  <h3 className="text-light text-sm sm:text-base leading-6 opacity-80 mb-2">
+                    {exp.title} - {exp.company}
+                  </h3>
+                  <h3 className="text-light text-sm sm:text-base leading-6 opacity-80 mb-2">
+                    {exp.date}
+                  </h3>
+                  <ul className="list-disc list-inside gap-1">
+                    {exp?.description?.map((item, idx) => (
+                      <li
+                        key={idx}
+                        className="text-light text-xs sm:text-sm leading-6 opacity-80"
+                      >
+                        {item}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              ))
+            ) : (
+              <p className="text-light text-sm sm:text-base opacity-80 leading-6">
+                No experience information available
+              </p>
+            )}
+          </section>
+
+          <section className="max-w-[560px] w-full">
+            <h2 className="text-lg sm:text-xl font-medium text-light mb-3">
+              Curriculum Vitae
+            </h2>
+            <div className="border-[0.75px] border-light border-opacity-30 rounded p-4 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <img src={fileIcon} alt="icon" />
+                <div>
+                  <h2 className="text-light text-xs sm:text-sm">
+                    {applicant?.cv
+                      ? applicant.cv.split("/").pop()
+                      : "No CV uploaded"}
+                  </h2>
+                  <p className="text-xs text-[#B5BCC1]">PDF File</p>
+                </div>
+              </div>
+
+              {applicant?.cv && (
+                <a
+                  href={applicant.cv}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn text-xs text-[#B5BCC1] flex items-center gap-2 px-0"
+                >
+                  <img src={downloadIcon} alt="icon" />
+                  Download
+                </a>
+              )}
+            </div>
+          </section>
+
+          <section className="max-w-[560px] w-full">
+            <h2 className="text-lg sm:text-xl font-medium text-light mb-3">
+              Reviews & Ratings
+            </h2>
+            {applicant?.reviews && applicant?.reviews?.length > 0 ? (
+              applicant?.reviews?.map((review) => (
+                <div
+                  key={review.id}
+                  className="border-[0.75px] border-light rounded-lg border-opacity-30 p-6"
+                >
+                  <div className="flex items-center gap-4 mb-2">
+                    <img
+                      src={review.avatar}
+                      alt={review.name}
+                      className="w-12 h-12 rounded-full"
+                    />
+                    <div>
+                      <h3 className="font-medium text-light text-base sm:text-lg mb-1">
+                        {review.name}
+                      </h3>
+                      <p className="text-xs sm:text-sm text-light opacity-80">
+                        {review.role}
+                      </p>
+                    </div>
+                    <span className="text-light text-xs sm:text-sm opacity-80 ml-auto">
+                      {review.date}
+                    </span>
+                  </div>
+                  <p className="text-xs sm:text-base text-light opacity-80 leading-6 py-4">
+                    {review.comment}
+                  </p>
+                  <div className="flex items-center gap-1.5 w-4 sm:w-5 h-4 sm:h-5">
+                    {[...Array(review.rating)].map((_, i) => (
+                      <img
+                        key={i}
+                        src={starIcon}
+                        alt="icon"
+                        className="w-full h-full"
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))
+            ) : (
+              <p className="text-light text-sm sm:text-base opacity-80 leading-6">
+                No reviews available
+              </p>
+            )}
+          </section>
+        </div>
+
+        <div className="flex flex-row sm:flex-col gap-6 justify-between flex-wrap">
+          <section>
+            <h2 className="text-lg sm:text-xl lg:text-2xl text-light font-medium mb-4">
+              Contact Information
+            </h2>
+            <div className="space-y-3">
+              {applicant?.phone_number && (
+                <div className="flex items-center gap-2 text-xs sm:text-sm text-light opacity-90">
+                  <img src={phoneIcon} alt="icon" />
+                  {applicant?.phone_number}
+                </div>
+              )}
+              {applicant?.email && (
+                <div className="flex items-center gap-2 text-xs sm:text-sm text-light opacity-90">
+                  <img src={envelopIcon} alt="icon" />
+                  {applicant?.email}
+                </div>
+              )}
+              {applicant?.user?.profile?.web && (
+                <div className="flex items-center gap-2 text-xs sm:text-sm text-light opacity-90">
+                  <img src={globeIcon} alt="icon" />
+                  {applicant?.user?.profile?.web}
+                </div>
+              )}
+              {!applicant?.phone_number &&
+                !applicant?.email &&
+                !applicant?.user?.profile?.web && (
+                  <p className="text-xs sm:text-sm text-light opacity-80">
+                    No contact information available
+                  </p>
+                )}
+            </div>
+          </section>
+
+          <section>
+            <h2 className="text-lg sm:text-xl lg:text-2xl text-light font-medium mb-4">
+              Language
+            </h2>
+            {applicant?.languages && applicant?.languages?.length > 0 ? (
+              <ul className="list-disc list-inside flex justify-between items-center flex-wrap gap-2">
+                {applicant?.languages?.map((lang) => (
+                  <li key={lang} className="text-xs sm:text-sm text-light">
+                    {lang}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="text-xs sm:text-sm text-light opacity-80">
+                No language information available
+              </p>
+            )}
+          </section>
+
+          <section>
+            <h2 className="text-lg sm:text-xl lg:text-2xl text-light font-medium mb-4">
+              Skills
+            </h2>
+            {applicant?.skills && applicant?.skills?.length > 0 ? (
+              <div className="text-xs sm:text-sm text-light space-y-2">
+                {applicant?.skills?.map((skill) => (
+                  <p key={skill} className="flex items-center gap-3">
+                    <img
+                      src={circleCheckIcon}
+                      className="flex-shrink-0"
+                      alt="icon"
+                    />
+                    {skill}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs sm:text-sm text-light opacity-80">
+                No skills information available
+              </p>
+            )}
+          </section>
+
+          <section>
+            <h2 className="text-lg sm:text-xl lg:text-2xl text-light font-medium mb-4">
+              Certifications
+            </h2>
+            {applicant?.certifications &&
+            applicant?.certifications?.length > 0 ? (
+              <div className="text-xs sm:text-sm text-light space-y-2">
+                {applicant?.certifications?.map((cert) => (
+                  <p key={cert} className="flex items-center gap-3">
+                    <img
+                      src={circleCheckIcon}
+                      className="flex-shrink-0"
+                      alt="icon"
+                    />
+                    {cert}
+                  </p>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs sm:text-sm text-light opacity-80">
+                No certifications information available
+              </p>
+            )}
+          </section>
+
+          <section>
+            <h2 className="text-lg sm:text-xl lg:text-2xl text-light font-medium mb-4">
+              Social Media Links
+            </h2>
+            <div className="flex gap-4">
+              {applicant?.user?.profile?.linkedin && (
+                <Link
+                  to={applicant?.user?.profile?.linkedin}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <img src={linkedinIcon} alt="icon" />
+                </Link>
+              )}
+              {applicant?.user?.profile?.youtube && (
+                <Link
+                  to={applicant?.user?.profile?.youtube}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <img src={youtubeIcon} alt="icon" />
+                </Link>
+              )}
+              {applicant?.user?.profile?.instagram && (
+                <Link
+                  to={applicant?.user?.profile?.instagram}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <img src={instagramIcon} alt="icon" />
+                </Link>
+              )}
+              {applicant?.user?.profile?.facebook && (
+                <Link
+                  to={applicant?.user?.profile?.facebook}
+                  className="text-gray-400 hover:text-white"
+                >
+                  <img src={facebookIcon} alt="icon" />
+                </Link>
+              )}
+              {!applicant?.user?.profile?.linkedin &&
+                !applicant?.user?.profile?.youtube &&
+                !applicant?.user?.profile?.instagram &&
+                !applicant?.user?.profile?.facebook && (
+                  <p className="text-xs sm:text-sm text-light opacity-80">
+                    No social media links available
+                  </p>
+                )}
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  );
+};
+export default ApplicantProfile;

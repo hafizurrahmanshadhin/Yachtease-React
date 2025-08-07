@@ -1,0 +1,193 @@
+/* google fonts */
+/* inter */
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap");
+
+/* alegreya sans */
+@import url("https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,100;0,300;0,400;0,500;0,700;0,800;0,900;1,100;1,300;1,400;1,500;1,700;1,800;1,900&display=swap");
+
+/* bicrolage */
+@import url("https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap");
+
+/* poppins */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;0,800;0,900;1,100;1,200;1,300;1,400;1,500;1,600;1,700;1,800;1,900&family=Roboto:ital,wght@0,100..900;1,100..900&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  font-family: "Alegreya Sans", serif;
+  font-style: normal;
+  box-sizing: border-box;
+  overflow-x: hidden;
+  scroll-behavior: auto;
+  background: #050e13;
+}
+
+/* width */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+  border-radius: 10px;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+  background: #fff;
+  border-radius: 10px;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+  background: #f9fd9e;
+}
+
+/* custom date-picker */
+.react-datepicker__tab-loop .react-datepicker-pooper {
+  position: absolute;
+  right: 0px;
+  z-index: 30;
+}
+
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-hide {
+  scrollbar-width: none; /* Firefox */
+}
+
+/* Custom scrollbar styles */
+.scrollbar-custom::-webkit-scrollbar {
+  height: 6px; /* Adjust thickness */
+}
+
+.scrollbar-custom::-webkit-scrollbar-track {
+  background: transparent; /* Track color */
+}
+
+.scrollbar-custom::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.3); /* Scrollbar color */
+  border-radius: 4px;
+}
+
+.scrollbar-custom::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.5);
+}
+
+@keyframes rotate {
+  0% {
+    transform: rotate(0deg);
+  }
+
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes rotate-reverse {
+  0% {
+    transform: rotate(360deg);
+  }
+
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+@keyframes circle-rotate {
+  0% {
+    transform: translate(-50%, -50%) rotate(45deg);
+  }
+
+  100% {
+    transform: translate(-50%, -50%) rotate(405deg);
+  }
+}
+
+@keyframes img-rotate {
+  0% {
+    transform: rotate(-45deg);
+  }
+
+  100% {
+    transform: rotate(-405deg);
+  }
+}
+
+/* Tailwind @apply styles for icon-block */
+.icon-block {
+  @apply w-[64px] h-[64px] rounded-full flex justify-center items-center;
+}
+
+@layer components {
+  .text-shadow-custom {
+    text-shadow: 0px 4px 4px rgba(0, 0, 0, 0.25);
+  }
+  .btn {
+    @apply px-6 md:px-8 lg:px-10 py-2 md:py-2.5 text-base md:text-lg lg:text-xl xl:text-2xl leading-[30px] duration-300;
+  }
+
+  .btn:active {
+    @apply scale-95;
+  }
+
+  .btn-outline {
+    @apply border border-light rounded-full bg-transparent text-light;
+  }
+
+  .btn-primary {
+    @apply border border-primary rounded-full bg-primary text-dark;
+  }
+
+  .section-gap {
+    @apply pt-12 sm:pt-[60px] md:pt-[80px] lg:pt-[100px] xl:pt-[140px];
+  }
+
+  .section-title {
+    @apply text-[28px] sm:text-[34px] md:text-[40px] lg:text-[46px] font-bold leading-[120%] text-light text-center;
+  }
+
+  .highlight {
+    @apply text-secondaryDark px-2 rounded-[10px] bg-primary;
+  }
+
+  .dashboard-page-title {
+    @apply text-[32px] font-medium text-light;
+  }
+}
+
+.rich-text {
+  all: revert;
+  color: #e0e0e0;
+}
+
+.rich-text * {
+  all: revert;
+}
+
+.rich-text h1 {
+  @apply text-[24px] md:text-[32px] lg:text-[40px] xl:text-[50px] font-bold;
+}
+
+.rich-text h2 {
+  @apply text-[20px] md:text-[24px] lg:text-[32px] xl:text-[40px] font-bold;
+}
+
+.rich-text h3 {
+  @apply text-[18px] md:text-[20px] lg:text-[24px] xl:text-[32px] font-bold;
+}
+
+.rich-text p {
+  @apply text-[16px] md:text-[18px] lg:text-[20px] xl:text-[24px];
+}
+
+.rich-text ul {
+  @apply list-disc pl-4;
+}
+
+input:-webkit-autofill {
+  transition: background-color 9999s ease-in-out 0s, color 9999s ease-in-out 0s;
+}
